@@ -2,7 +2,7 @@
 
 Draft, 2026-12-24. First-pass specification; it becomes the basis for the first stories once reviewed.
 
-ThaumWyre runs programs that speak the **WizLib app protocol** as servers. Its first server type is a local MCP server. The protocol is specified in WizLib's design note, `docs/design/app-protocol.md` (SteamWiz/WizLib PR #20, for epic WizLib#16), and will be published as a page in WizLib's docs. This spec relies on it and doesn't repeat it.
+ThaumWyre runs programs that speak the **WizLib app protocol** as servers. Its first server type is a local MCP server. The protocol is specified in WizLib's design note, `docs/design/app-protocol.md` (SteamWiz/WizLib PR #20, for epic WizLib#16), and will be published as a page in WizLib's docs. This spec relies on it and doesn't repeat it. That note isn't merged yet; if the protocol changes before it merges, this spec will be updated to match.
 
 ## 1. Purpose
 
@@ -39,7 +39,7 @@ thaumwyre mcp [--tools add,view] [--timeout 120] [--fresh] busy --config ~/work/
 
 - `busy` is found on `PATH`, or given as an absolute path.
 - The app is started with the arguments after its name and no command, which puts it in protocol mode.
-- `--tools` limits the tools to the listed commands. An unknown name is an error at start-up.
+- `--tools` limits the tools to the listed commands. An unknown name is an error at start-up, and so is the name of an `interactive` command, since those are never offered as tools (section 6).
 - `--timeout` is the most seconds one call may take (default 120). The app process is then killed and restarted, and the call returns an error.
 - `--fresh` starts a new app process for every call, instead of keeping one (section 4).
 
@@ -47,14 +47,16 @@ For debugging, without MCP:
 
 ```
 thaumwyre describe busy --config ~/work/.busy.yml
-thaumwyre run busy add '{"markup": "Phone mom"}' [--confirm] [--stream FILE]
+thaumwyre run --command add [--inputs '{"markup": "Phone mom"}'] [--confirm] [--stream FILE] busy --config ~/work/.busy.yml
 ```
 
 `describe` prints the app's `describe` result. `run` sends one `run` request and prints the response as JSON.
 
+The same rule holds for all three commands: everything before the app's name is ThaumWyre's, and everything after it is the app's. For `run`, that means the command and its inputs are ThaumWyre options (`--command`, required; `--inputs`, a JSON object, default `{}`), not positional arguments, so the first positional argument is always the app. An app argument that happens to look like a ThaumWyre option (`busy --confirm`) is still passed to the app, because it comes after the app's name.
+
 ### MCP client configuration
 
-All four clients below can launch a local stdio server. The server answers every MCP protocol version from 2024-11-05 to 2026-07-28 (section 6), so the version each client offers doesn't matter.
+All four clients below can launch a local stdio server. The server answers both MCP protocol eras: the `initialize` handshake (checked at 2025-11-25) and the 2026-07-28 revision (section 6). Earlier handshake-era versions aren't checked yet; the stdio smoke tests in section 8 find out, and the docs only claim the versions those tests cover.
 
 | Client | How it's configured | Source |
 |---|---|---|
@@ -141,13 +143,13 @@ For each tool:
 - **Name**: the command name. MCP hosts already prefix tools with the server name (`busy_add` in OpenCode, `mcp__busy__add` in Claude Code).
 - **Description**: the command's description, plus:
   - for each `exclusive` group: "Use at most one of: fixed, format, jinja, list."
-  - if `confirms`: "Without `confirm: true` this returns a preview and asks for confirmation; call again with `confirm: true` to go ahead."
-- **Input schema**: the command's `inputs` schema, plus a boolean `confirm` property if the command confirms. If the command already has an input called `confirm`, the extra property is `_confirm`.
+  - if `confirms`: "Without `<confirm>: true` this returns a preview and asks for confirmation; call again with `<confirm>: true` to go ahead."
+- **Input schema**: the command's `inputs` schema, plus a boolean confirmation property if the command confirms. It's called `confirm`, unless the command already has an input called `confirm`, in which case it's `_confirm`. Below, `<confirm>` stands for whichever name the tool uses, and the description sentence uses that name too.
 - Stream text (`stream`) isn't offered as a tool input in the first release; it's designed later with Dyngle's input path.
 
 ### Calls
 
-1. Split `confirm` off the arguments and send `run` with `command`, `inputs` and `confirm`.
+1. Split the `<confirm>` property (`confirm` or `_confirm`) off the arguments and send `run` with `command`, the remaining arguments as `inputs`, and its value as the protocol's `confirm`. When the property is `_confirm`, the app's own `confirm` input stays in `inputs`.
 2. Map the response:
 
 | Response | `CallToolResult` |
@@ -158,7 +160,8 @@ For each tool:
 | `failed` | `is_error=True`, `TypeName: message` after any messages. For `phase: execute`, add "The command may have made changes." |
 | `cancelled` | `is_error=True`, "Cancelled", with the message if any. |
 | Other JSON-RPC error | `is_error=True` with the error message. |
-| Timeout, crash or cancellation | `is_error=True`: "The app stopped before answering; the result is unknown." No response at all for a cancelled call, as the MCP spec requires. |
+| Timeout or crash | `is_error=True`: "The app stopped before answering; the result is unknown." |
+| The client cancels the call | No response at all, as the MCP spec requires. The app process is still killed and restarted (section 4). |
 
 - **Concurrency**: calls to one app are serialized. MCP clients may send several at once, and they wait their turn.
 - **No `structured_content`** in the first release. Results are text, as the protocol's results are. Typed results come when the protocol has them.
@@ -175,7 +178,7 @@ For each tool:
 
 - **A fake app**: a small Python script in the test tree that speaks protocol 1 and replays scripted responses. It can also be told to be slow, crash, exit at start-up, write garbage to stdout, or report another protocol version. It tests `thaumwyre.protocol` and `thaumwyre.process` without WizLib: framing, ids, version checks, restarts, timeouts, kills.
 - **The MCP server in-process**, with `mcp.Client(server, raise_exceptions=True)` over the fake app: tool list (interactive commands excluded, `--tools`, `exclusive` and `confirms` sentences, the `confirm` property), and each mapping in section 6 (https://py.sdk.modelcontextprotocol.io/get-started/testing/). Test only through the SDK's public `Client`. Dyngle's MCP tests used handler internals that 2.x removed, and all seven had to be rewritten.
-- **One stdio smoke test** per MCP protocol era: start `thaumwyre mcp <fake app>` as a subprocess with `mcp.StdioServerParameters`, keep stdin open, list tools and make one call.
+- **Stdio smoke tests**, one per MCP protocol version the docs claim: start `thaumwyre mcp <fake app>` as a subprocess with `mcp.StdioServerParameters`, keep stdin open, list tools and make one call. At least 2025-11-25 (`mode="legacy"`) and 2026-07-28 (the default `mode="auto"`). One more test sends a raw `initialize` at 2024-11-05 and records the version the server answers with; older versions are claimed in the docs only if that passes.
 - **Against a real WizLib app**: once WizLib 5.0 exists, the same smoke test with WizLib's `test/dummy`, installed from WizLib's repo as a test dependency.
 - **By hand**: OpenCode with `thaumwyre mcp busy`; it connects, lists tools, and `add`, `view` and `done` (by ID, with confirmation) work.
 
@@ -198,9 +201,9 @@ For each tool:
 
 Stories 1 to 3 can start before WizLib 5.0 ships, using the fake app; story 4 can't.
 
-## 11. Decisions
+## 11. Proposed decisions
 
-Decided on 2026-12-24:
+Proposed with this draft, to be confirmed in review of this spec. None is final until then:
 
 1. **ThaumWyre's command line is a WizLib app.** Its protocol client is its own code, written against the protocol spec.
 2. **One long-lived app process per server by default**, with `--fresh` for a process per call.
