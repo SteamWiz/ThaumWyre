@@ -203,7 +203,7 @@ Stories 1 to 3 can start before WizLib 5.0 ships, using the fake app; story 4 ca
 
 ## 11. Proposed decisions
 
-Proposed with this draft, to be confirmed in review of this spec. None is final until then:
+Proposed with this draft, to be confirmed in review of this spec. None is final until then. Before work on SteamWiz/ThaumWyre#2 starts, this section is updated to mark each decision as confirmed or changed, with who decided it and a link to where it was recorded:
 
 1. **ThaumWyre's command line is a WizLib app.** Its protocol client is its own code, written against the protocol spec.
 2. **One long-lived app process per server by default**, with `--fresh` for a process per call.
