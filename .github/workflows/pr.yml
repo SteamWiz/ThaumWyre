@@ -1,0 +1,63 @@
+name: PR Checks
+
+on:
+  pull_request:
+
+# No write access to repository contents: pull requests never change the
+# repository. `checks: write` lets the shared Python CI publish test results.
+permissions:
+  contents: read
+  checks: write
+
+# One run per PR; a new push cancels the superseded run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The shared steamwiz/actions workflows are pinned to a commit on its `main`,
+# not to `@v1`: the `v1` tag still uses actions/checkout@v4, which can't fetch
+# from a SHA-256 repository like this one. The pinned commit uses
+# actions/checkout@v7. Go back to a tag once one includes it.
+jobs:
+  python:
+    uses: steamwiz/actions/.github/workflows/python-ci.yml@c406680f02ab1a310664977d36e3fe4d8653fcab
+    with:
+      python-version: '3.13'
+      source-dir: thaumwyre
+      coverage-min: 100
+
+  # The released wheel must work on its own: build it, install it in a clean
+  # venv and check that the command runs. The release build in ci.yml does the
+  # same before publishing.
+  wheel:
+    name: Wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install Poetry
+        run: pip install "poetry==2.*"
+
+      - name: Build distribution
+        run: poetry build
+
+      - name: Check the built wheel
+        run: |
+          python -m venv /tmp/wheel-check
+          /tmp/wheel-check/bin/pip install dist/*.whl
+          /tmp/wheel-check/bin/thaumwyre --help
+
+  # Catch a broken book before merge.
+  docs:
+    uses: steamwiz/actions/.github/workflows/mdbook-build.yml@c406680f02ab1a310664977d36e3fe4d8653fcab
+    with:
+      output-dir: book

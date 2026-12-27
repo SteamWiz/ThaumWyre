@@ -1,0 +1,50 @@
+[tool.poetry]
+name = "thaumwyre"
+version = "0.0.0"
+description = "Run programs that speak the WizLib app protocol as servers (MCP first)"
+authors = ["Steampunk Wizard <thaumwyre@steamwiz.io>"]
+license = "MIT"
+readme = "PACKAGE.md"
+homepage = 'https://steamwiz.io'
+repository = 'https://github.com/SteamWiz/ThaumWyre'
+
+[tool.poetry.dependencies]
+python = "^3.11"
+wizlib = "^4.1.0"
+anyio = "^4.9"
+
+[tool.poetry.extras]
+# Will hold mcp = ">=2.4,<3" (an optional dependency above) once the MCP server
+# exists. Declared now so that `pip install 'thaumwyre[mcp]'` already works.
+mcp = []
+
+[tool.poetry.group.dev.dependencies]
+coverage = "^7.3.1"
+pycodestyle = "^2.11.0"
+autopep8 = "^2.0.4"
+pytest = "^9.0.2"
+
+[tool.poetry.scripts]
+thaumwyre = "thaumwyre:ThaumWyreApp.main"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.semantic_release]
+version_toml = ["pyproject.toml:tool.poetry.version"]
+tag_format = "v{version}"
+build_command = ""
+# Start in 0.x: the placeholder release and anything before the first real
+# release stay below 1.0.0. Force a major release to go to 1.0.0.
+allow_zero_version = true
+
+[tool.semantic_release.branches.main]
+match = "main"
+prerelease = false
+
+[tool.semantic_release.remote.token]
+env = "GH_TOKEN"
+
+[tool.semantic_release.publish]
+upload_to_vcs_release = false

@@ -172,7 +172,7 @@ For each tool:
 - **Dependencies**: `anyio` in the core; `mcp>=2.4,<3` in the `mcp` extra. Later server types get their own extras (`http`).
 - **The command line is a WizLib app** (commands `mcp`, `describe`, `run`), so it follows SteamWiz conventions. ThaumWyre doesn't depend on WizLib for the protocol; its client is its own code against the protocol spec. The `mcp` command is long-running and marked `interactive`, so ThaumWyre's own protocol mode doesn't offer it.
 - **Protocol pinning**: ThaumWyre states which protocol versions it accepts (1). It never pins a WizLib version for that.
-- **Repo**: `SteamWiz/ThaumWyre`, set up like the other SteamWiz apps: Poetry, semantic-release, Dyngle operations from the `.conf` submodule, the shared CI workflows, and docs in the same book format as WizLib.
+- **Repo**: `SteamWiz/ThaumWyre`, set up like the other SteamWiz apps: Poetry, semantic-release, Dyngle operations copied from SteamWiz/Conf (not a `.conf` submodule: this repository is SHA-256 and Conf is SHA-1, so git can't add it), the shared CI workflows, and docs in the same book format as WizLib.
 
 ## 8. Testing
 
