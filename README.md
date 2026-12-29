@@ -4,18 +4,20 @@
 
 ## Run WizLib-protocol apps as servers (MCP first)
 
-> **Early days.** ThaumWyre has no server yet. For now it has two commands
-> for checking an app by hand, without MCP:
+> **Early days.** ThaumWyre has one server type so far, a local MCP server
+> over stdio, and two commands for checking an app by hand, without MCP:
 >
 > ```
+> thaumwyre mcp busy --config ~/work/.busy.yml
 > thaumwyre describe busy --config ~/work/.busy.yml
 > thaumwyre run --command add --inputs '{"markup": "Phone mom"}' busy --config ~/work/.busy.yml
 > ```
 >
 > ThaumWyre's options come before the app's name; everything after it is
-> passed to the app unchanged. See [docs/commands.md](docs/commands.md).
+> passed to the app unchanged. See [docs/commands.md](docs/commands.md) and,
+> for MCP client configurations, [docs/mcp.md](docs/mcp.md).
 
-ThaumWyre will run programs that speak the
+ThaumWyre runs programs that speak the
 [WizLib app protocol](https://github.com/SteamWiz/WizLib/blob/main/docs/design/app-protocol.md)
 as servers. The first server type is a local MCP server over stdio
 (`thaumwyre mcp busy`), so that MCP clients such as OpenCode or Claude Code can
