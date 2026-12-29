@@ -31,6 +31,4 @@ commit, for checking a copy:
 | response.json | 2b3ccf3ef7c3c6c86a3aad8b37ad5880c070213c |
 | run-params.json | 86e2621fc5d183fdf5952f928459e51c7041bedb |
 
-This repository uses SHA-256 object IDs, so `git hash-object` here gives
-different IDs. To check a file:
-`python3 -c "import hashlib,sys; b=open(sys.argv[1],'rb').read(); print(hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest())" FILE`.
+To check a file, compare `git hash-object FILE` with its blob ID above.

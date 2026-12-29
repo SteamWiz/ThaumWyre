@@ -1,17 +1,11 @@
-# Dyngle tools for developers (think of it like Make).
-#
-# The operations below are a copy of python.dyngle.yml from SteamWiz/Conf
-# (https://github.com/SteamWiz/Conf/blob/9c6de16965103995c4319cd88d242ef3b8d0dd7d/python.dyngle.yml),
-# at commit 9c6de16965103995c4319cd88d242ef3b8d0dd7d. Other SteamWiz apps
-# import that file from a .conf submodule, but this repository uses SHA-256
-# object IDs and Conf uses SHA-1, so git can't add Conf as a submodule here.
-# When Conf's python.dyngle.yml changes, refresh this copy by hand and update
-# the commit above.
+# Dyngle tools for developers (think of it like Make). Shared operations live
+# in the .conf submodule (https://github.com/SteamWiz/Conf).
 
 dyngle:
 
-  # No imports: Dyngle fails if an imported file is missing, and these
-  # operations must work in a fresh clone on any machine.
+  imports:
+    - .conf/python.dyngle.yml
+    - ~/.dyngle.yml
 
   # Repo-specific settings. coverage-target should match coverage-min in
   # .github/workflows/pr.yml and .github/workflows/ci.yml.
@@ -22,50 +16,7 @@ dyngle:
 
   # The package directory, rather than Conf's default (the name of the
   # checkout directory), so the operations also work in a clone or worktree
-  # with another name.
+  # with another name. Expressions here override the imported ones.
 
   expressions:
     source-dir: "'thaumwyre'"
-
-  operations:
-
-    # --- Copied from SteamWiz/Conf python.dyngle.yml (see above) ---
-
-    # Create an entirely new venv
-
-    init:
-      - rm -rf .venv
-      - python{{python-version}} -m venv .venv
-      - .venv/bin/pip install --upgrade pip poetry
-
-
-    # Install dependencies into the venv. Note we don't install the project
-    # itself as we're in development and can call our code directly.
-
-    dependencies:
-      - .venv/bin/poetry install --no-root
-
-
-    # Run unit tests and report coverage. The coverage target should match
-    # coverage-min in .github/workflows/ci.yml.
-
-    test:
-      - .venv/bin/python -m coverage run --source={{source-dir}} -m pytest test/ -s
-      - .venv/bin/python -m coverage report -m --fail-under {{coverage-target}}
-
-
-    # Check code style - use AutoPEP8 to clean up some first
-
-    style:
-      - .venv/bin/autopep8 -ir {{source-dir}}
-      - .venv/bin/pycodestyle {{source-dir}}
-      - .venv/bin/autopep8 -ir test
-      - .venv/bin/pycodestyle test
-
-
-    # Perform a local test build. Published builds come from GitHub Actions,
-    # but a local build is useful for distribution-level tests.
-
-    build:
-      - rm -rf dist
-      - .venv/bin/poetry build
