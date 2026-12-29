@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/error-failed.json",
+  "title": "failed error data",
+  "description": "The data of error -32002 (failed): the command failed with an unexpected error.",
+  "type": "object",
+  "required": ["phase", "type", "messages"],
+  "properties": {
+    "phase": {
+      "description": "prepare: nothing happened. execute: some work may have been done.",
+      "enum": ["prepare", "execute"]
+    },
+    "type": {
+      "description": "The kind of failure, such as the name of an exception class. For people and logs; callers don't act on it.",
+      "type": "string"
+    },
+    "messages": {"$ref": "messages.json"}
+  }
+}

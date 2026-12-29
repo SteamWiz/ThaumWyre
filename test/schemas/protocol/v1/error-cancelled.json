@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/error-cancelled.json",
+  "title": "cancelled error data",
+  "description": "The data of error -32003 (cancelled), if present: the command cancelled itself and nothing happened. The error's message says why.",
+  "type": "object",
+  "properties": {
+    "messages": {"$ref": "messages.json"}
+  }
+}

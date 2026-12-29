@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/outcome-ok.json",
+  "title": "ok outcome",
+  "description": "The result of a run request when the command ran. Callers ignore fields they don't know.",
+  "type": "object",
+  "required": ["outcome", "result", "status", "messages"],
+  "properties": {
+    "outcome": {"const": "ok"},
+    "result": {
+      "description": "The command's result as text, or null if it has none.",
+      "type": ["string", "null"]
+    },
+    "status": {
+      "description": "The command's short status line, or null.",
+      "type": ["string", "null"]
+    },
+    "messages": {"$ref": "messages.json"}
+  }
+}

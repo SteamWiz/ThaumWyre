@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/describe-result.json",
+  "title": "describe result",
+  "description": "What an app offers: its protocol version, its app-level options and its commands with their inputs. Callers ignore fields they don't know.",
+  "type": "object",
+  "required": ["protocol", "app", "options", "commands"],
+  "properties": {
+    "protocol": {
+      "description": "The protocol's major version that the app speaks. Callers check it before anything else.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "app": {
+      "type": "object",
+      "required": ["name", "version", "description"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "version": {"type": "string"},
+        "description": {"type": "string"}
+      }
+    },
+    "options": {
+      "description": "The app-level options, given on the command line when the app starts, never in requests. Each property NAME is the option --NAME.",
+      "$ref": "#/$defs/objectSchema"
+    },
+    "commands": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/command"}
+    }
+  },
+  "$defs": {
+    "objectSchema": {
+      "description": "A JSON Schema (draft 2020-12) for a JSON object.",
+      "$ref": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": ["type"],
+      "properties": {"type": {"const": "object"}}
+    },
+    "command": {
+      "type": "object",
+      "required": ["name", "description", "inputs", "exclusive", "confirms", "interactive"],
+      "properties": {
+        "name": {
+          "description": "The name to give as command in run.",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {"type": "string"},
+        "inputs": {
+          "description": "A JSON Schema for the run request's inputs. Property names are the inputs' external names.",
+          "$ref": "#/$defs/objectSchema"
+        },
+        "exclusive": {
+          "description": "Groups of input names of which at most one may be given.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        },
+        "confirms": {
+          "description": "The command may answer needs with a confirm issue.",
+          "type": "boolean"
+        },
+        "interactive": {
+          "description": "The command needs a person at a terminal. run refuses it with error -32004.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/error-interactive.json",
+  "title": "interactive error data",
+  "description": "The data of error -32004 (interactive), if present: the command needs a person at a terminal and can't run in protocol mode. Nothing happened.",
+  "type": "object",
+  "properties": {
+    "messages": {"$ref": "messages.json"}
+  }
+}

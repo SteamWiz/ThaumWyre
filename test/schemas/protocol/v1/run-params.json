@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/run-params.json",
+  "title": "run params",
+  "description": "The params of a run request: perform one command (protocol version 1). Fields not listed here are answered with error -32602.",
+  "type": "object",
+  "required": ["command"],
+  "properties": {
+    "command": {
+      "description": "The command's name, as listed by describe. Aliases are not accepted.",
+      "type": "string"
+    },
+    "inputs": {
+      "description": "Input values keyed by the inputs' external names, as in the command's inputs schema. Default {}.",
+      "type": "object"
+    },
+    "confirm": {
+      "description": "true confirms a command that asks for confirmation. Default false.",
+      "type": "boolean"
+    },
+    "stream": {
+      "description": "Text the command reads as its input, in place of piped standard input on the command line.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
