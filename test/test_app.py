@@ -16,7 +16,7 @@ class TestApp(WizLibTestCase):
         out.seek(0)
         text = out.read()
         self.assertIn('usage: thaumwyre', text)
-        self.assertIn('placeholder', text)
+        self.assertIn('describe', text)
 
     def test_main_module(self):
         with self.patchout() as out, \

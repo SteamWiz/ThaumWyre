@@ -4,9 +4,9 @@
 
 ## Run WizLib-protocol apps as servers
 
-> **Placeholder.** ThaumWyre has no server functionality yet. The current
-> release only installs the `thaumwyre` command, which has no commands of its
-> own: `thaumwyre --help` is all it does.
+> **Early days.** ThaumWyre has no server yet. For now it has two commands
+> for checking an app by hand, `thaumwyre describe` and `thaumwyre run`
+> ([Commands](commands.md)).
 
 ThaumWyre runs programs that speak the [WizLib app protocol](protocol.md) as
 servers. Its first server type will be a local MCP server over stdio, so that
@@ -32,8 +32,6 @@ thaumwyre mcp busy
 
 - `thaumwyre mcp <app>`: a local MCP server over stdio, one tool per command
   the app describes.
-- `thaumwyre describe <app>` and `thaumwyre run <app>`: debugging commands
-  that talk to the app without MCP.
 - Later: HTTP/API servers, desktop UIs, several apps behind one server.
 
 The details are in the [specification](design/spec.md).

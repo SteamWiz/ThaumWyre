@@ -3,6 +3,7 @@
 [Overview](overview.md)
 
 # Reference
+- [Commands](commands.md)
 - [The WizLib app protocol](protocol.md)
 
 # Design
