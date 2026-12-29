@@ -14,13 +14,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# The shared steamwiz/actions workflows are pinned to a commit on its `main`,
-# not to `@v1`: the `v1` tag still uses actions/checkout@v4, which can't fetch
-# from a SHA-256 repository like this one. The pinned commit uses
-# actions/checkout@v7. Go back to a tag once one includes it.
 jobs:
   python:
-    uses: steamwiz/actions/.github/workflows/python-ci.yml@c406680f02ab1a310664977d36e3fe4d8653fcab
+    uses: steamwiz/actions/.github/workflows/python-ci.yml@v1.1.0
     with:
       python-version: '3.13'
       source-dir: thaumwyre
@@ -58,6 +54,6 @@ jobs:
 
   # Catch a broken book before merge.
   docs:
-    uses: steamwiz/actions/.github/workflows/mdbook-build.yml@c406680f02ab1a310664977d36e3fe4d8653fcab
+    uses: steamwiz/actions/.github/workflows/mdbook-build.yml@v1.1.0
     with:
       output-dir: book
