@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "thaumwyre"
-version = "0.0.0"
+version = "0.1.0"
 description = "Run programs that speak the WizLib app protocol as servers (MCP first)"
 authors = ["Steampunk Wizard <thaumwyre@steamwiz.io>"]
 license = "MIT"
