@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/error-incomplete.json",
+  "title": "incomplete error data",
+  "description": "The data of error -32001 (incomplete): the command needs more, but the request selects by position. Nothing happened. Resubmit with stable references, not as is.",
+  "type": "object",
+  "required": ["issues"],
+  "properties": {
+    "issues": {
+      "description": "What's needed, as in the needs outcome.",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "issue.json"}
+    },
+    "messages": {"$ref": "messages.json"}
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/error.json",
+  "title": "Error",
+  "description": "The error object of a JSON-RPC 2.0 error response, with the codes used in protocol version 1.",
+  "type": "object",
+  "required": ["code", "message"],
+  "properties": {
+    "code": {
+      "enum": [-32700, -32600, -32601, -32602, -32001, -32002, -32003, -32004]
+    },
+    "message": {
+      "description": "Text for a person.",
+      "type": "string"
+    },
+    "data": {}
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"code": {"const": -32001}}},
+      "then": {
+        "required": ["data"],
+        "properties": {"data": {"$ref": "error-incomplete.json"}}
+      }
+    },
+    {
+      "if": {"properties": {"code": {"const": -32002}}},
+      "then": {
+        "required": ["data"],
+        "properties": {"data": {"$ref": "error-failed.json"}}
+      }
+    },
+    {
+      "if": {"properties": {"code": {"const": -32003}}},
+      "then": {"properties": {"data": {"$ref": "error-cancelled.json"}}}
+    },
+    {
+      "if": {"properties": {"code": {"const": -32004}}},
+      "then": {"properties": {"data": {"$ref": "error-interactive.json"}}}
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/request.json",
+  "title": "Request",
+  "description": "A JSON-RPC 2.0 request that a caller sends to an app in protocol mode (protocol version 1). Notifications (requests without an id) are not covered: the app ignores them.",
+  "type": "object",
+  "required": ["jsonrpc", "id", "method"],
+  "properties": {
+    "jsonrpc": {"const": "2.0"},
+    "id": {
+      "description": "Chosen by the caller and copied into the response. A string or a number, never null.",
+      "type": ["string", "number"]
+    },
+    "method": {
+      "description": "describe or run. Any other method is answered with error -32601.",
+      "type": "string"
+    },
+    "params": {}
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"method": {"const": "describe"}}},
+      "then": {
+        "properties": {
+          "params": {
+            "description": "describe takes no params. They may be omitted or sent as an empty object.",
+            "type": "object",
+            "maxProperties": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"method": {"const": "run"}}},
+      "then": {
+        "required": ["params"],
+        "properties": {"params": {"$ref": "run-params.json"}}
+      }
+    }
+  ]
+}

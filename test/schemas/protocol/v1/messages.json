@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/messages.json",
+  "title": "Messages",
+  "description": "Messages for a person that the command sent while it ran, in the order sent.",
+  "type": "array",
+  "items": {"type": "string"}
+}

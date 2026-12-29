@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/response.json",
+  "title": "Response",
+  "description": "A JSON-RPC 2.0 response that an app in protocol mode writes to stdout (protocol version 1). It has either a result or an error, never both. The result's shape depends on the request's method: describe-result.json for describe, outcome-ok.json or outcome-needs.json for run.",
+  "type": "object",
+  "required": ["jsonrpc", "id"],
+  "properties": {
+    "jsonrpc": {"const": "2.0"},
+    "id": {
+      "description": "The request's id, or null if the request's id couldn't be read (a parse error or an invalid request).",
+      "type": ["string", "number", "null"]
+    },
+    "result": {
+      "anyOf": [
+        {"$ref": "describe-result.json"},
+        {"$ref": "outcome-ok.json"},
+        {"$ref": "outcome-needs.json"}
+      ]
+    },
+    "error": {"$ref": "error.json"}
+  },
+  "additionalProperties": false,
+  "oneOf": [
+    {"required": ["result"]},
+    {"required": ["error"]}
+  ]
+}

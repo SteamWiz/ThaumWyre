@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/outcome-needs.json",
+  "title": "needs outcome",
+  "description": "The result of a run request when the command didn't run and nothing changed: the caller may resubmit the same request with more or different inputs, or with confirm. Callers ignore fields they don't know.",
+  "type": "object",
+  "required": ["outcome", "issues", "messages"],
+  "properties": {
+    "outcome": {"const": "needs"},
+    "issues": {
+      "description": "Every issue found, together.",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "issue.json"}
+    },
+    "messages": {"$ref": "messages.json"}
+  }
+}

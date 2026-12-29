@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wizlib.steamwiz.io/protocol/v1/issue.json",
+  "title": "Issue",
+  "description": "One thing a command needs before it can run: a missing input, an invalid input, or a confirmation. Used in the needs outcome and in the data of the incomplete error.",
+  "type": "object",
+  "required": ["input", "problem", "message"],
+  "properties": {
+    "input": {
+      "description": "The input's external name, or null for a confirmation.",
+      "type": ["string", "null"]
+    },
+    "problem": {"enum": ["missing", "invalid", "confirm"]},
+    "message": {
+      "description": "Text for a person: the label to ask with, the validation error, or the confirmation question.",
+      "type": "string"
+    },
+    "choices": {
+      "description": "The values the input accepts.",
+      "type": "array"
+    },
+    "default": {
+      "description": "A suggested value for the input."
+    },
+    "preview": {
+      "description": "For a confirmation: what would happen, such as the items that would be changed.",
+      "type": "string"
+    }
+  },
+  "if": {"properties": {"problem": {"const": "confirm"}}},
+  "then": {"properties": {"input": {"type": "null"}}},
+  "else": {"properties": {"input": {"type": "string"}}}
+}
