@@ -4,9 +4,16 @@
 
 ## Run WizLib-protocol apps as servers (MCP first)
 
-> **Placeholder.** ThaumWyre has no server functionality yet. The current
-> package only installs the `thaumwyre` command, with no commands of its own;
-> `thaumwyre --help` is all it does.
+> **Early days.** ThaumWyre has no server yet. For now it has two commands
+> for checking an app by hand, without MCP:
+>
+> ```
+> thaumwyre describe busy --config ~/work/.busy.yml
+> thaumwyre run --command add --inputs '{"markup": "Phone mom"}' busy --config ~/work/.busy.yml
+> ```
+>
+> ThaumWyre's options come before the app's name; everything after it is
+> passed to the app unchanged. See [docs/commands.md](docs/commands.md).
 
 ThaumWyre will run programs that speak the
 [WizLib app protocol](https://github.com/SteamWiz/WizLib/blob/main/docs/design/app-protocol.md)

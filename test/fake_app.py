@@ -33,12 +33,26 @@ Options that make the app misbehave:
     --garbage          write a line that isn't JSON instead of each response
     --wrong-id         answer with an id that wasn't sent (the request's id
                        plus 1000)
+    --misbehave-after N
+                       answer the first N requests properly; --slow,
+                       --garbage and --wrong-id apply from the next one
     --protocol N       report protocol version N in describe
+    --ignore-term      ignore SIGTERM, so that only SIGKILL stops the app
+
+Options for checking what the app was given:
+
     --record FILE      append each request line, as read, to FILE
+    --argv FILE        write the app's arguments (after the script's name)
+                       to FILE as a JSON list, at start-up
+    --stderr TEXT      write TEXT and a line feed to stderr at start-up
+
+Arguments after ``--`` are accepted and ignored (they show up in --argv), so
+that tests can pass arguments that look like ThaumWyre's options.
 """
 
 import argparse
 import json
+import signal
 import sys
 import time
 
@@ -164,6 +178,14 @@ class FakeApp:
         self.answered = 0
 
     def main(self, stdin, stdout):
+        if self.options.argv:
+            with open(self.options.argv, 'w', encoding='utf-8') as file:
+                json.dump(sys.argv[1:], file)
+        if self.options.stderr is not None:
+            sys.stderr.write(self.options.stderr + '\n')
+            sys.stderr.flush()
+        if self.options.ignore_term:
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
         if self.options.exit_at_start:
             sys.stderr.write('fake: exiting at start-up as told\n')
             sys.exit(1)
@@ -180,12 +202,14 @@ class FakeApp:
             response = self.handle(line)
             if response is None:
                 continue
-            if self.options.slow:
+            misbehave = self.answered >= self.options.misbehave_after
+            if misbehave and self.options.slow:
                 time.sleep(self.options.slow)
-            if self.options.garbage:
+            if misbehave and self.options.garbage:
                 out = 'this is not JSON\n'
             else:
-                if self.options.wrong_id and response['id'] is not None:
+                if misbehave and self.options.wrong_id \
+                        and response['id'] is not None:
                     response['id'] += 1000
                 out = json.dumps(response) + '\n'
             stdout.write(out)
@@ -240,8 +264,13 @@ def parse(args):
     parser.add_argument('--exit-at-start', action='store_true')
     parser.add_argument('--garbage', action='store_true')
     parser.add_argument('--wrong-id', action='store_true')
+    parser.add_argument('--misbehave-after', type=int, default=0)
     parser.add_argument('--protocol', type=int)
+    parser.add_argument('--ignore-term', action='store_true')
     parser.add_argument('--record')
+    parser.add_argument('--argv')
+    parser.add_argument('--stderr')
+    parser.add_argument('passed', nargs='*')
     return parser.parse_args(args)
 
 

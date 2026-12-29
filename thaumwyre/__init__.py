@@ -5,7 +5,9 @@ from thaumwyre.command import ThaumWyreCommand
 
 DESCRIPTION = (
     "Runs programs that speak the WizLib app protocol as servers, "
-    "MCP first. This release is a placeholder: there are no commands yet.")
+    "MCP first. For now: describe and run, to check an app by hand. "
+    "ThaumWyre's options come before the app's name; everything after it "
+    "is passed to the app.")
 
 
 class ThaumWyreApp(WizApp):
