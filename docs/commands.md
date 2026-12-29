@@ -4,6 +4,7 @@ ThaumWyre's own options come before the app. Everything after the app's name
 is the app's command line, passed through unchanged (like `env` or `sudo`):
 
 ```
+thaumwyre mcp busy --config ~/work/.busy.yml
 thaumwyre describe busy --config ~/work/.busy.yml
 thaumwyre run --command add --inputs '{"markup": "Phone mom"}' busy --config ~/work/.busy.yml
 ```
@@ -17,6 +18,24 @@ thaumwyre run --command add --inputs '{"markup": "Phone mom"}' busy --config ~/w
   after the app's name is the app's.
 
 `describe` and `run` are for checking an app by hand, without MCP.
+
+## mcp
+
+```
+thaumwyre mcp [--tools a,b] [--timeout 120] [--fresh] <app> [args...]
+```
+
+Serves the app's commands as the tools of a local MCP server, on stdin and
+stdout, until the client closes the connection. Needs the `mcp` extra
+(`pipx install 'thaumwyre[mcp]'`).
+
+- `--tools`: offer only these commands as tools (comma-separated). An unknown
+  or interactive command is an error at start-up.
+- `--timeout`: the most seconds one call may take. Default 120.
+- `--fresh`: a new app process for every call.
+
+See [MCP server](mcp.md) for the tools, the results and the client
+configurations.
 
 ## describe
 
@@ -44,6 +63,11 @@ for an error response (with the error's `code`, `message` and `data`).
 
 ## Exit status
 
+For `mcp`: 0 when the client closes the connection, 1 when the command line
+is wrong, the `mcp` extra isn't installed or the app can't be started.
+
+For `describe` and `run`:
+
 - 0 when the app answered, whatever the answer (including error responses,
   which are printed).
 - 1 when it didn't: a wrong command line, an app that can't be started or is
@@ -52,8 +76,7 @@ for an error response (with the error's `code`, `message` and `data`).
 
 ## How ThaumWyre runs an app
 
-The commands use `thaumwyre.process.AppProcess`, which the MCP server will use
-too.
+All three commands use `thaumwyre.process.AppProcess`.
 
 - **Start-up**: start the app and send `describe`. An app that isn't found,
   can't be executed or speaks a protocol version other than 1 is refused at
@@ -69,4 +92,4 @@ too.
 - **Kills**: SIGTERM, then SIGKILL if the app is still running 5 s later. A
   cancelled call kills the app too, and the next call starts a new one.
 - **Fresh mode**: a new process (with its own `describe`) for every call,
-  stopped after the call. It's for `thaumwyre mcp --fresh`.
+  stopped after the call. It's `thaumwyre mcp --fresh`.

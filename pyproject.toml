@@ -12,11 +12,10 @@ repository = 'https://github.com/SteamWiz/ThaumWyre'
 python = "^3.11"
 wizlib = "^4.1.0"
 anyio = "^4.9"
+mcp = {version = ">=2.4,<3", optional = true}
 
 [tool.poetry.extras]
-# Will hold mcp = ">=2.4,<3" (an optional dependency above) once the MCP server
-# exists. Declared now so that `pip install 'thaumwyre[mcp]'` already works.
-mcp = []
+mcp = ["mcp"]
 
 [tool.poetry.group.dev.dependencies]
 coverage = "^7.3.1"
@@ -24,6 +23,7 @@ pycodestyle = "^2.11.0"
 autopep8 = "^2.0.4"
 pytest = "^9.0.2"
 jsonschema = "^4.26.0"
+mcp = ">=2.4,<3"
 
 [tool.poetry.scripts]
 thaumwyre = "thaumwyre:ThaumWyreApp.main"

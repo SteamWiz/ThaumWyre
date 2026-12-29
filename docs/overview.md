@@ -4,13 +4,13 @@
 
 ## Run WizLib-protocol apps as servers
 
-> **Early days.** ThaumWyre has no server yet. For now it has two commands
-> for checking an app by hand, `thaumwyre describe` and `thaumwyre run`
-> ([Commands](commands.md)).
+> **Early days.** ThaumWyre has one server type so far, a local
+> [MCP server](mcp.md) over stdio, and two commands for checking an app by
+> hand, `thaumwyre describe` and `thaumwyre run` ([Commands](commands.md)).
 
 ThaumWyre runs programs that speak the [WizLib app protocol](protocol.md) as
-servers. Its first server type will be a local MCP server over stdio, so that
-an MCP client (OpenCode, Claude Code, GitLab Duo, Devin) can use an app's
+servers. Its first server type is a local MCP server over stdio, so that an
+MCP client (OpenCode, Claude Code, GitLab Duo, Devin) can use an app's
 commands as tools:
 
 ```
@@ -30,8 +30,7 @@ thaumwyre mcp busy
 
 ## Planned
 
-- `thaumwyre mcp <app>`: a local MCP server over stdio, one tool per command
-  the app describes.
-- Later: HTTP/API servers, desktop UIs, several apps behind one server.
+- Later: MCP elicitation for missing inputs, tool list changes, HTTP/API
+  servers, desktop UIs, several apps behind one server.
 
 The details are in the [specification](design/spec.md).

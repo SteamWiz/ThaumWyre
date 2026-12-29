@@ -4,6 +4,7 @@
 
 # Reference
 - [Commands](commands.md)
+- [MCP server](mcp.md)
 - [The WizLib app protocol](protocol.md)
 
 # Design
