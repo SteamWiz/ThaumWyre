@@ -29,13 +29,9 @@ concurrency:
   group: release
   cancel-in-progress: false
 
-# The shared steamwiz/actions workflows are pinned to a commit on its `main`,
-# not to `@v1`: the `v1` tag still uses actions/checkout@v4, which can't fetch
-# from a SHA-256 repository like this one. The pinned commit uses
-# actions/checkout@v7. Go back to a tag once one includes it.
 jobs:
   test:
-    uses: steamwiz/actions/.github/workflows/python-ci.yml@c406680f02ab1a310664977d36e3fe4d8653fcab
+    uses: steamwiz/actions/.github/workflows/python-ci.yml@v1.1.0
     permissions:
       contents: read
       checks: write
@@ -48,7 +44,7 @@ jobs:
   # workflow from a branch is a safe dry run of the tests.
   release:
     needs: test
-    uses: steamwiz/actions/.github/workflows/python-release.yml@c406680f02ab1a310664977d36e3fe4d8653fcab
+    uses: steamwiz/actions/.github/workflows/python-release.yml@v1.1.0
     permissions:
       contents: write
       issues: write
