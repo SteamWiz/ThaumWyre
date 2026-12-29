@@ -172,7 +172,7 @@ For each tool:
 - **Dependencies**: `anyio` in the core; `mcp>=2.4,<3` in the `mcp` extra. Later server types get their own extras (`http`).
 - **The command line is a WizLib app** (commands `mcp`, `describe`, `run`), so it follows SteamWiz conventions. ThaumWyre doesn't depend on WizLib for the protocol; its client is its own code against the protocol spec. The `mcp` command is long-running and marked `interactive`, so ThaumWyre's own protocol mode doesn't offer it.
 - **Protocol pinning**: ThaumWyre states which protocol versions it accepts (1). It never pins a WizLib version for that.
-- **Repo**: `SteamWiz/ThaumWyre`, set up like the other SteamWiz apps: Poetry, semantic-release, Dyngle operations copied from SteamWiz/Conf (not a `.conf` submodule: this repository is SHA-256 and Conf is SHA-1, so git can't add it), the shared CI workflows, and docs in the same book format as WizLib.
+- **Repo**: `SteamWiz/ThaumWyre`, set up like the other SteamWiz apps: Poetry, semantic-release, Dyngle operations from the SteamWiz/Conf `.conf` submodule, the shared CI workflows, and docs in the same book format as WizLib.
 
 ## 8. Testing
 
@@ -203,7 +203,7 @@ Stories 1 to 3 can start before WizLib 5.0 ships, using the fake app; story 4 ca
 
 ## 11. Proposed decisions
 
-Proposed with this draft, to be confirmed in review of this spec. None is final until then. Before work on SteamWiz/ThaumWyre#2 starts, this section is updated to mark each decision as confirmed or changed, with who decided it and a link to where it was recorded:
+Proposed with this draft, to be confirmed in review of this spec. None is final until then. Before work on SteamWiz/ThaumWyre#1 starts, this section is updated to mark each decision as confirmed or changed, with who decided it and a link to where it was recorded:
 
 1. **ThaumWyre's command line is a WizLib app.** Its protocol client is its own code, written against the protocol spec.
 2. **One long-lived app process per server by default**, with `--fresh` for a process per call.

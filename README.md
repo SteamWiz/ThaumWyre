@@ -24,12 +24,22 @@ format. The design is in [docs/design/spec.md](docs/design/spec.md).
 ## Development setup
 
 Requires Python 3.11 or higher. Uses [Dyngle](https://pypi.org/project/dyngle/)
-for administration (installed separately). The operations in `.dyngle.yml` are
-a copy of `python.dyngle.yml` from [SteamWiz/Conf](https://github.com/SteamWiz/Conf),
-not a `.conf` submodule: this repository uses SHA-256 object IDs and Conf uses
-SHA-1, so git can't add it as a submodule. The comment at the top of
-`.dyngle.yml` names the Conf commit it was copied from; refresh the copy by
-hand when Conf changes.
+for administration (installed separately). The operations come from
+`python.dyngle.yml` in [SteamWiz/Conf](https://github.com/SteamWiz/Conf), which
+is the `.conf` submodule; `.dyngle.yml` imports it and holds only ThaumWyre's
+own settings. After cloning, fetch the submodule before using Dyngle (or clone
+with `--recurse-submodules`):
+
+```
+git submodule update --init
+```
+
+`.dyngle.yml` also imports `~/.dyngle.yml`, and Dyngle fails if that file is
+missing or empty. If you don't have one, create it:
+
+```
+[ -f ~/.dyngle.yml ] || echo 'dyngle: {}' > ~/.dyngle.yml
+```
 
 - `dyngle run init` - Create the virtual environment and install poetry
 - `dyngle run dependencies` - Install the required packages using poetry
