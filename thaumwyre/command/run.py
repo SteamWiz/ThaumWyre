@@ -2,6 +2,7 @@ import json
 import sys
 
 import anyio
+from wizlib.inputs import Input
 
 from thaumwyre.command import AppCommand, UsageError, to_json
 from thaumwyre.process import AppProcess
@@ -15,31 +16,28 @@ class RunCommand(AppCommand):
 
     name = 'run'
 
-    @classmethod
-    def add_args(cls, parser):
-        parser.add_argument(
-            '--command', dest='command_name', metavar='COMMAND',
-            help="the app's command to run (required)")
-        parser.add_argument(
-            '--inputs', default='{}', metavar='JSON',
-            help="the command's inputs, as a JSON object (default {})")
-        parser.add_argument(
-            '--confirm', action='store_true',
-            help="confirm the command (the request's confirm is true)")
-        parser.add_argument(
-            '--stream', metavar='FILE',
-            help="send FILE's text (UTF-8) as the request's stream; - is "
-                 "ThaumWyre's stdin")
-        super().add_args(parser)
+    command_name: str = Input(
+        name='command', help="the app's command to run (required)")
+    inputs: str = Input(
+        '{}', help="the command's inputs, as a JSON object (default {})")
+    confirm_run: bool = Input(
+        False, name='confirm',
+        help="confirm the command (the request's confirm is true)")
+    stream: str = Input(
+        help="send STREAM's text (UTF-8) as the request's stream; - is "
+             "ThaumWyre's stdin")
+
+    def prepare(self):
+        if not self.command_name:
+            raise UsageError("--command is required")
+        super().prepare()
+        self.app_inputs = self.parse_inputs()
 
     @AppCommand.wrap
     def execute(self):
-        if not self.command_name:
-            raise UsageError("--command is required")
-        app, args = self.split_app()
-        inputs = self.parse_inputs()
         stream = self.read_stream()
-        response = anyio.run(self.send, app, args, inputs, stream)
+        response = anyio.run(self.send, self.app_name, self.app_args,
+                             self.app_inputs, stream)
         return to_json(response)
 
     def parse_inputs(self) -> dict:
@@ -60,7 +58,7 @@ class RunCommand(AppCommand):
             return file.read()
 
     async def send(self, app, args, inputs, stream) -> dict:
-        confirm = True if self.confirm else None
+        confirm = True if self.confirm_run else None
         async with AppProcess(app, args) as process:
             try:
                 outcome = await process.run(

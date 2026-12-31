@@ -19,6 +19,8 @@ thaumwyre run --command add --inputs '{"markup": "Phone mom"}' busy --config ~/w
 
 `describe` and `run` are for checking an app by hand, without MCP.
 
+`thaumwyre` with no command speaks the WizLib app protocol itself, like any WizLib app. Its `describe` marks `mcp` as `interactive`, so protocol clients don't offer it, and a `run` request for `mcp` is refused; `describe` and `run` take the app and its arguments as the `app` input, a list of strings.
+
 ## mcp
 
 ```

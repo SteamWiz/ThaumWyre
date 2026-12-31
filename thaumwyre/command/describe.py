@@ -11,8 +11,7 @@ class DescribeCommand(AppCommand):
 
     @AppCommand.wrap
     def execute(self):
-        app, args = self.split_app()
-        description = anyio.run(self.describe, app, args)
+        description = anyio.run(self.describe, self.app_name, self.app_args)
         return to_json(description.raw)
 
     @staticmethod
