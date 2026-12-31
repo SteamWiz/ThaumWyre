@@ -10,7 +10,7 @@ repository = 'https://github.com/SteamWiz/ThaumWyre'
 
 [tool.poetry.dependencies]
 python = "^3.11"
-wizlib = "^4.1.0"
+wizlib = "^5.1"
 anyio = "^4.9"
 mcp = {version = ">=2.4,<3", optional = true}
 

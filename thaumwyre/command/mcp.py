@@ -1,4 +1,5 @@
 import anyio
+from wizlib.inputs import Input
 
 from thaumwyre.command import AppCommand, UsageError
 from thaumwyre.process import DEFAULT_TIMEOUT, AppProcess
@@ -14,34 +15,32 @@ class McpCommand(AppCommand):
     #: protocol mode of ThaumWyre's own.
     interactive = True
 
-    @classmethod
-    def add_args(cls, parser):
-        parser.add_argument(
-            '--tools', metavar='COMMAND,...',
-            help="offer only these commands as tools (comma-separated)")
-        parser.add_argument(
-            '--timeout', type=float, default=DEFAULT_TIMEOUT,
-            metavar='SECONDS',
-            help=f"the most seconds one call may take (default "
-                 f"{DEFAULT_TIMEOUT}); then the app is restarted")
-        parser.add_argument(
-            '--fresh', action='store_true',
-            help="start a new app process for every call")
-        super().add_args(parser)
+    tools: str = Input(
+        help="offer only these commands as tools (comma-separated)")
+    timeout: float = Input(
+        DEFAULT_TIMEOUT,
+        help=f"the most seconds one call may take (default "
+             f"{DEFAULT_TIMEOUT}); then the app is restarted")
+    fresh: bool = Input(
+        False,
+        help="start a new app process for every call")
+
+    def prepare(self):
+        super().prepare()
+        self.tool_names = self.parse_tools()
+        if not self.timeout > 0:
+            raise UsageError("--timeout must be more than 0")
 
     @AppCommand.wrap
     def execute(self):
-        app, args = self.split_app()
-        tools = self.parse_tools()
-        if not self.timeout > 0:
-            raise UsageError("--timeout must be more than 0")
         try:
             import thaumwyre.mcp as mcp
         except ImportError as error:
             raise UsageError(
                 f"thaumwyre mcp needs the mcp extra "
                 f"(pip install 'thaumwyre[mcp]'): {error}")
-        anyio.run(self.serve, mcp, app, args, tools)
+        anyio.run(self.serve, mcp, self.app_name, self.app_args,
+                  self.tool_names)
 
     def parse_tools(self) -> list[str] | None:
         if self.tools is None:

@@ -1326,14 +1326,14 @@ standard = ["httptools (>=0.8.0)", "python-dotenv (>=0.13)", "pyyaml (>=5.1)", "
 
 [[package]]
 name = "wizlib"
-version = "4.1.0"
+version = "5.1.0"
 description = "Build configurable CLI tools easily in Python (a framework)"
 optional = false
 python-versions = "<4.0,>=3.11"
 groups = ["main"]
 files = [
-    {file = "wizlib-4.1.0-py3-none-any.whl", hash = "sha256:3ff70bfcfaedd0543f3201f303e75fcb7039cd2f8935b5afbea863426cb9879c"},
-    {file = "wizlib-4.1.0.tar.gz", hash = "sha256:5af1189d33a45aec628c25af5f1a0c73c54875a90a96d5f98deb78cb81ff5f0e"},
+    {file = "wizlib-5.1.0-py3-none-any.whl", hash = "sha256:c01c744e87e8801bd251c87ca6874ccfda0c1e25261b8f3459d2e4259042c7f1"},
+    {file = "wizlib-5.1.0.tar.gz", hash = "sha256:589d8645ca6d8c7aa4ef9ebccbaa5fcaf45777852df28c3bc7b31aff4ef1977a"},
 ]
 
 [package.dependencies]
@@ -1346,4 +1346,4 @@ mcp = ["mcp"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.11"
-content-hash = "f6debded047d45c2a2e1df77ac2579e00288b6cf4e7c74a58a45fe4f60fcda0c"
+content-hash = "d4628b0050f8f439e5feedd1576b35f420d9e08f4f953707c04550230cf61d8e"

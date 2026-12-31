@@ -530,6 +530,21 @@ class TestCommandInProcess(McpTestCase):
             self.assertEqual(status, 1, args)
             self.assertIn(message, err)
 
+    def test_thaumwyre_itself_without_mcp(self):
+        """ThaumWyre's own protocol mode marks mcp interactive, so serving
+        ThaumWyre offers describe and run only, and --tools mcp is an
+        error."""
+        thaumwyre = [sys.executable, '-m', 'thaumwyre']
+
+        async def check(client):
+            return sorted(t.name for t in (await client.list_tools()).tools)
+        status, err, tools = self.start(check, *thaumwyre)
+        self.assertEqual(status, 0, err)
+        self.assertEqual(tools, ['describe', 'run'])
+        status, err, _ = self.start(None, '--tools', 'mcp', *thaumwyre)
+        self.assertEqual(status, 1)
+        self.assertIn("interactive commands can't be tools: mcp", err)
+
     def test_without_the_extra(self):
         with patch.dict(sys.modules, {'thaumwyre.mcp': None}):
             status, err, _ = self.start(None, 'app')
